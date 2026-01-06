@@ -61,6 +61,17 @@ func (cfg Config) handlerSendTransaction(w http.ResponseWriter, r *http.Request)
 		http.Error(w, fmt.Sprintf("%v", err), http.StatusBadRequest)
 	}
 
+	senderBalance, err := cfg.client.BalanceAt(context.Background(), senderAddress, nil)
+	if err != nil {
+		http.Error(w, "Failed to Check Sender's balance", http.StatusInternalServerError)
+		return
+	}
+
+	if amount.Cmp(senderBalance) > 0 {
+		http.Error(w, "Insufficient Balance", http.StatusBadRequest)
+		return
+	}
+
 	gasPrice, err := cfg.client.SuggestGasPrice(context.Background())
 	if err != nil {
 		http.Error(w, "Couldn't fetch gas price", http.StatusInternalServerError)
@@ -99,5 +110,10 @@ func (cfg Config) handlerSendTransaction(w http.ResponseWriter, r *http.Request)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{"TransactionHash": signedTransaction.Hash().Hex()})
+	if err := json.NewEncoder(w).Encode(map[string]string{
+		"Status":          "Success",
+		"TransactionHash": signedTransaction.Hash().Hex(),
+	}); err != nil {
+		http.Error(w, "error encoding transaction status", http.StatusInternalServerError)
+	}
 }

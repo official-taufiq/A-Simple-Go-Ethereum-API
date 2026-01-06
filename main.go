@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
 
 	"github.com/ethereum/go-ethereum/ethclient"
 )
@@ -12,8 +13,9 @@ type Config struct {
 }
 
 func main() {
+	keyUrl := os.Getenv("NODE_API_URL")
+	clnt, err := ethclient.Dial(keyUrl)
 
-	clnt, err := ethclient.Dial("https://sepolia.infura.io/v3/29655bf8644644e69b0e1ef879755850")
 	if err != nil {
 		log.Fatalf("Failed to connect to Ethereum client: %v", err)
 	}

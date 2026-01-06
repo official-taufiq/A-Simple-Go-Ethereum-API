@@ -23,6 +23,7 @@ func (cfg Config) handlerGetBalance(w http.ResponseWriter, r *http.Request) {
 	balance, err := cfg.client.BalanceAt(context.Background(), account, nil)
 	if err != nil {
 		http.Error(w, "Failed to fetch balance", http.StatusInternalServerError)
+		return
 	}
 	balanceEth := WeiToEther(balance)
 	res := Balance{
